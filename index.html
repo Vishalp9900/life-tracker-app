@@ -194,15 +194,237 @@
   .section-title { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; color: #94a3b8; margin-bottom: 10px; }
 
   .hide { display: none !important; }
+
+  :root {
+    color-scheme: dark;
+    --bg: #090d0c;
+    --panel: #111816;
+    --panel-raised: #151e1a;
+    --line: rgba(207, 255, 79, 0.12);
+    --muted: #89958d;
+    --lime: #cfff4f;
+    --lime-dim: #a7ce3b;
+  }
+  body {
+    background:
+      radial-gradient(ellipse at 12% 0%, rgba(123, 159, 48, 0.14), transparent 33rem),
+      radial-gradient(ellipse at 95% 20%, rgba(48, 95, 68, 0.12), transparent 30rem),
+      var(--bg);
+    color: #eef4e9;
+    font-family: Inter, "Segoe UI", sans-serif;
+    letter-spacing: 0.01em;
+  }
+  .container { max-width: 1120px; padding: 34px 28px 48px; }
+  header {
+    position: relative;
+    overflow: hidden;
+    min-height: 245px;
+    margin: 0 0 26px;
+    padding: 38px 42px;
+    border: 1px solid var(--line);
+    border-radius: 24px;
+    background:
+      linear-gradient(112deg, rgba(17, 24, 22, 0.97) 5%, rgba(19, 30, 23, 0.88) 55%, rgba(45, 62, 25, 0.74)),
+      var(--panel);
+    text-align: left;
+    box-shadow: 0 22px 70px rgba(0, 0, 0, 0.25);
+  }
+  header::after {
+    position: absolute;
+    top: -150px;
+    right: -70px;
+    width: 420px;
+    height: 420px;
+    border: 1px solid rgba(207, 255, 79, 0.11);
+    border-radius: 50%;
+    box-shadow: 0 0 0 36px rgba(207, 255, 79, 0.025), 0 0 0 72px rgba(207, 255, 79, 0.02);
+    content: "";
+    pointer-events: none;
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    margin-bottom: 22px;
+    color: var(--lime);
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.17em;
+    text-transform: uppercase;
+  }
+  .brand-mark {
+    display: grid;
+    width: 27px;
+    height: 27px;
+    place-items: center;
+    border: 1px solid rgba(207, 255, 79, 0.36);
+    border-radius: 8px;
+    background: rgba(207, 255, 79, 0.09);
+    font-size: 0.9rem;
+  }
+  header h1 {
+    max-width: 720px;
+    margin: 0 0 10px;
+    font-size: clamp(2.35rem, 6vw, 4.2rem);
+    font-weight: 850;
+    letter-spacing: -0.065em;
+    line-height: 0.98;
+  }
+  header h1 span { color: var(--lime); }
+  header p { max-width: 560px; color: #a6b0a7; font-size: 1rem; line-height: 1.65; }
+  .hero-meta { display: flex; align-items: center; gap: 12px; margin-top: 23px; }
+  .date-badge {
+    margin: 0;
+    padding: 8px 13px;
+    border: 1px solid var(--line);
+    background: rgba(207, 255, 79, 0.08);
+    color: var(--lime);
+    font-size: 0.77rem;
+    letter-spacing: 0.04em;
+  }
+  .hero-note { color: #859087; font-size: 0.76rem; }
+  .tabs {
+    gap: 7px;
+    margin-bottom: 24px;
+    padding: 5px 0 10px;
+  }
+  .tab {
+    padding: 10px 15px;
+    border-color: transparent;
+    border-radius: 9px;
+    background: transparent;
+    color: #909b92;
+    font-size: 0.82rem;
+    font-weight: 650;
+  }
+  .tab:hover { background: rgba(255, 255, 255, 0.045); color: #eef4e9; }
+  .tab.active {
+    border-color: var(--line);
+    background: rgba(207, 255, 79, 0.09);
+    color: var(--lime);
+    box-shadow: none;
+  }
+  .dashboard-heading { margin: 0 0 17px; }
+  .dashboard-heading .section-title { margin-bottom: 6px; color: var(--lime-dim); }
+  .dashboard-heading h2 {
+    margin: 0;
+    color: #f1f5ec;
+    font-size: 1.55rem;
+    letter-spacing: -0.045em;
+  }
+  .dashboard-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.7fr) minmax(260px, 0.8fr);
+    align-items: start;
+    gap: 16px;
+  }
+  .dashboard-grid > .card { margin: 0; }
+  .dashboard-grid > .card:first-child { grid-row: span 2; }
+  .card {
+    padding: 22px;
+    border: 1px solid rgba(220, 236, 214, 0.08);
+    border-radius: 17px;
+    background: linear-gradient(145deg, rgba(21, 30, 26, 0.98), rgba(14, 20, 18, 0.98));
+    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.14);
+  }
+  .card h2 { color: #edf4e8; font-size: 1.05rem; letter-spacing: -0.02em; }
+  .dashboard-grid > .card:first-child h2 { margin-bottom: 18px; }
+  #todayHabits label {
+    min-height: 48px;
+    padding: 10px 12px !important;
+    border: 1px solid transparent;
+    border-bottom-color: rgba(220, 236, 214, 0.065);
+    border-radius: 8px;
+    transition: background 0.18s, border-color 0.18s;
+  }
+  #todayHabits label:hover { border-color: rgba(207, 255, 79, 0.12); background: rgba(255, 255, 255, 0.025); }
+  #todayHabits label:last-child { border-bottom-color: transparent; }
+  #todayHabits input[type="checkbox"], .habit-item input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    accent-color: var(--lime);
+    flex: 0 0 auto;
+  }
+  #todayHabits label span:first-of-type { color: #dce5da; }
+  #todayHabits label span:last-of-type { padding-left: 10px; color: #89958d !important; }
+  .streak {
+    justify-content: space-between;
+    margin-top: 20px;
+    padding: 16px;
+    border-color: rgba(207, 255, 79, 0.12);
+    background: rgba(207, 255, 79, 0.045);
+  }
+  .streak-number { color: var(--lime); font-size: 1.65rem; letter-spacing: -0.04em; }
+  .streak-label { color: #98a398; font-size: 0.74rem; }
+  .dashboard-grid > .card:not(:first-child) h2 { margin-bottom: 16px; }
+  .dashboard-grid .btn { width: 100%; min-height: 43px; text-align: left; }
+  .btn { border-radius: 9px; font-weight: 700; transition: transform 0.18s, background 0.18s, border-color 0.18s; }
+  .btn:hover { transform: translateY(-1px); }
+  .btn-primary { background: var(--lime); color: #13190c; }
+  .btn-primary:hover { background: #dcff82; }
+  .btn-secondary {
+    border: 1px solid rgba(220, 236, 214, 0.09);
+    background: #1b2520;
+    color: #dce5da;
+  }
+  .btn-secondary:hover { border-color: rgba(207, 255, 79, 0.22); background: #222f28; }
+  #dailyTip { padding: 14px; border-left: 2px solid var(--lime); border-radius: 0 9px 9px 0; background: rgba(207, 255, 79, 0.045); line-height: 1.65; }
+  .section-title { color: #9ca99d; font-size: 0.72rem; letter-spacing: 0.12em; }
+  .habit-item, .journal-entry, .resource-item {
+    border-color: rgba(220, 236, 214, 0.08);
+    background: #0e1512;
+  }
+  .habit-item { padding: 13px 10px; border-radius: 9px; }
+  .habit-done { background: rgba(207, 255, 79, 0.06); }
+  .habit-label.done { color: #78847a; }
+  .habit-time, .journal-date { color: #89958d; }
+  .progress-wrap { background: #0b100e; }
+  .progress-bar { background: #27332b; }
+  .progress-fill { background: linear-gradient(90deg, #9fcf35, #d9ff72); }
+  .resource-item h4 { color: var(--lime); }
+  .btn-link { border-color: var(--line); background: #18211b; color: var(--lime); }
+  .btn-link:hover { border-color: var(--lime-dim); background: #212c24; color: #e4ffab; }
+  input, textarea {
+    border-color: rgba(220, 236, 214, 0.12);
+    border-radius: 9px;
+    background: #0b100e;
+    color: #eef4e9;
+  }
+  input:focus, textarea:focus { border-color: rgba(207, 255, 79, 0.55); outline: 2px solid rgba(207, 255, 79, 0.12); }
+  .empty { color: #89958d; }
+  footer { border-color: rgba(220, 236, 214, 0.08); color: #77847a; }
+  @media (max-width: 720px) {
+    .container { padding: 18px 16px 32px; }
+    header { min-height: 0; padding: 29px 24px; }
+    header::after { right: -245px; opacity: 0.55; }
+    .dashboard-grid { grid-template-columns: 1fr; }
+    .dashboard-grid > .card:first-child { grid-row: auto; }
+    .card { padding: 18px; }
+  }
+  @media (max-width: 460px) {
+    .container { padding-right: 12px; padding-left: 12px; }
+    header { padding: 25px 19px; border-radius: 18px; }
+    header h1 { font-size: 2.5rem; }
+    header p { font-size: 0.9rem; }
+    .tabs { gap: 3px; }
+    .tab { padding: 9px 11px; font-size: 0.76rem; }
+    .hero-meta { align-items: flex-start; flex-direction: column; gap: 8px; }
+    #todayHabits label span:last-of-type { font-size: 0.68rem !important; }
+  }
 </style>
 </head>
 <body>
 
 <div class="container">
   <header>
-    <h1>💪 Strong Men Tracker</h1>
-    <p>Build yourself one day at a time — Body • Communication • Mind • Skills • Character</p>
-    <div class="date-badge" id="todayBadge">Today</div>
+    <div class="brand"><span class="brand-mark">S</span> Strong Men Tracker</div>
+    <h1>Build discipline.<br><span>Keep your edge.</span></h1>
+    <p>Small wins stack up. Own your habits, sharpen your skills, and make today count.</p>
+    <div class="hero-meta">
+      <div class="date-badge" id="todayBadge">Today</div>
+      <span class="hero-note">YOUR NEXT LEVEL STARTS TODAY</span>
+    </div>
   </header>
 
   <div class="tabs">
@@ -215,33 +437,39 @@
 
   <!-- DASHBOARD -->
   <section id="dashboard" class="tab-content active">
-    <div class="card">
-      <h2>📋 Today's Checklist</h2>
-      <div id="todayHabits"></div>
-      <div class="streak">
-        <div>
-          <div class="streak-number" id="streakNum">0</div>
-          <div class="streak-label">Day Streak</div>
-        </div>
-        <div style="margin-left: auto;">
-          <div class="streak-number" id="completionNum">0%</div>
-          <div class="streak-label">Completed</div>
+    <div class="dashboard-heading">
+      <div class="section-title">YOUR DAILY GAME PLAN</div>
+      <h2>Make today count.</h2>
+    </div>
+    <div class="dashboard-grid">
+      <div class="card">
+        <h2>Today's checklist</h2>
+        <div id="todayHabits"></div>
+        <div class="streak">
+          <div>
+            <div class="streak-number" id="streakNum">0</div>
+            <div class="streak-label">DAY STREAK</div>
+          </div>
+          <div style="margin-left:auto; text-align:right;">
+            <div class="streak-number" id="completionNum">0%</div>
+            <div class="streak-label">COMPLETED TODAY</div>
+          </div>
         </div>
       </div>
-    </div>
 
-    <div class="card">
-      <h2>🎯 Quick Actions</h2>
-      <div style="display: grid; gap: 10px;">
-        <button class="btn btn-primary" onclick="markAllToday()">Mark All Today's Habits Done</button>
-        <button class="btn btn-secondary" onclick="resetToday()">Reset Today's Habits</button>
-        <button class="btn btn-secondary" onclick="openTab('journal', document.querySelector('.tab:nth-child(4)'))">Write Today's Reflection</button>
+      <div class="card">
+        <h2>Quick actions</h2>
+        <div style="display: grid; gap: 9px;">
+          <button class="btn btn-primary" onclick="markAllToday()">Complete all habits</button>
+          <button class="btn btn-secondary" onclick="resetToday()">Reset today's habits</button>
+          <button class="btn btn-secondary" onclick="openTab('journal', document.querySelector('.tab:nth-child(4)'))">Write today's reflection</button>
+        </div>
       </div>
-    </div>
 
-    <div class="card">
-      <h2>💡 Daily Reminder</h2>
-      <p id="dailyTip" style="margin:0; font-size:0.9rem; color:#cbd5e1;"></p>
+      <div class="card">
+        <h2>Today's reminder</h2>
+        <p id="dailyTip" style="margin:0; font-size:0.9rem; color:#cbd5e1;"></p>
+      </div>
     </div>
   </section>
 
