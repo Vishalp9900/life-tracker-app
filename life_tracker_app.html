@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Strong Men Tracker — Daily Growth Dashboard</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: #0f172a;
+    color: #f1f5f9;
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+  }
+  .container { max-width: 700px; margin: 0 auto; padding: 16px; }
+
+  /* Header */
+  header {
+    background: linear-gradient(135deg, #1e293b, #334155);
+    padding: 24px 16px;
+    border-radius: 0 0 24px 24px;
+    margin-bottom: 20px;
+    text-align: center;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+  }
+  header h1 { margin: 0 0 8px 0; font-size: 1.5rem; letter-spacing: 0.5px; }
+  header p { margin: 0; font-size: 0.9rem; color: #94a3b8; }
+  .date-badge {
+    display: inline-block;
+    margin-top: 10px;
+    padding: 6px 14px;
+    background: #3b82f6;
+    color: white;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+
+  /* Tabs */
+  .tabs {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 18px;
+    overflow-x: auto;
+    padding-bottom: 8px;
+    scrollbar-width: none;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab {
+    flex: 0 0 auto;
+    padding: 10px 16px;
+    background: #1e293b;
+    color: #94a3b8;
+    border: 1px solid #334155;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    white-space: nowrap;
+    transition: all 0.2s;
+  }
+  .tab:hover { background: #334155; color: white; }
+  .tab.active {
+    background: #3b82f6;
+    color: white;
+    border-color: #60a5fa;
+    box-shadow: 0 0 12px rgba(59,130,246,0.3);
+  }
+
+  /* Cards */
+  .card {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 16px;
+  }
+  .card h2 {
+    margin: 0 0 14px 0;
+    font-size: 1.1rem;
+    color: #60a5fa;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* Checklist */
+  .habit-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid #334155;
+  }
+  .habit-item:last-child { border-bottom: none; }
+  .habit-checkbox {
+    width: 20px; height: 20px;
+    accent-color: #3b82f6;
+    cursor: pointer;
+  }
+  .habit-label { flex: 1; font-size: 0.95rem; cursor: pointer; }
+  .habit-label.done { text-decoration: line-through; color: #64748b; }
+  .habit-time { font-size: 0.75rem; color: #94a3b8; margin-left: 8px; }
+  .habit-done { background: #334155; }
+
+  /* Progress */
+  .progress-wrap {
+    background: #0f172a;
+    border-radius: 10px;
+    padding: 10px;
+    margin-top: 12px;
+  }
+  .progress-bar {
+    height: 8px;
+    background: #334155;
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 6px;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #3b82f6, #22d3ee);
+    width: 0%;
+    transition: width 0.5s;
+  }
+  .progress-text { font-size: 0.8rem; color: #94a3b8; display: flex; justify-content: space-between; }
+
+  /* Resources */
+  .resource-grid { display: grid; gap: 10px; }
+  .resource-item {
+    background: #0f172a;
+    border: 1px solid #334155;
+    border-radius: 10px;
+    padding: 12px;
+  }
+  .resource-item h4 { margin: 0 0 6px 0; font-size: 0.95rem; color: #22d3ee; }
+  .resource-item p { margin: 0 0 8px 0; font-size: 0.85rem; color: #cbd5e1; }
+  .resource-links { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn-link {
+    flex: 1;
+    min-width: 90px;
+    padding: 6px 10px;
+    background: #1e293b;
+    color: #60a5fa;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 0.75rem;
+    text-align: center;
+    transition: 0.2s;
+  }
+  .btn-link:hover { background: #334155; color: #93c5fd; border-color: #60a5fa; }
+
+  /* Journal */
+  .journal-entry {
+    background: #0f172a;
+    border: 1px solid #334155;
+    border-radius: 10px;
+    padding: 12px;
+    margin-bottom: 10px;
+  }
+  .journal-date { font-size: 0.75rem; color: #94a3b8; margin-bottom: 4px; }
+  .journal-text { font-size: 0.9rem; color: #e2e8f0; margin-bottom: 6px; white-space: pre-wrap; }
+  .journal-actions { display: flex; gap: 6px; }
+  .btn { padding: 6px 12px; border-radius: 6px; border: none; cursor: pointer; font-size: 0.85rem; }
+  .btn-primary { background: #3b82f6; color: white; }
+  .btn-secondary { background: #334155; color: white; }
+  .btn-delete { background: #ef4444; color: white; padding: 4px 8px; }
+  textarea { width: 100%; background: #0f172a; color: white; border: 1px solid #334155; border-radius: 8px; padding: 10px; font-family: inherit; resize: vertical; }
+  input { width: 100%; background: #0f172a; color: white; border: 1px solid #334155; border-radius: 8px; padding: 10px; font-family: inherit; font-size: 0.95rem; }
+
+  /* Streak */
+  .streak {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 12px;
+    padding: 10px;
+    background: #0f172a;
+    border-radius: 10px;
+    border: 1px solid #334155;
+  }
+  .streak-number { font-size: 1.5rem; font-weight: 700; color: #fbbf24; }
+  .streak-label { font-size: 0.85rem; color: #94a3b8; }
+
+  /* Empty state */
+  .empty { text-align: center; color: #64748b; padding: 24px; font-size: 0.9rem; }
+
+  /* Footer */
+  footer { text-align: center; padding: 24px; color: #64748b; font-size: 0.8rem; border-top: 1px solid #334155; }
+
+  /* Section header */
+  .section-title { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; color: #94a3b8; margin-bottom: 10px; }
+
+  .hide { display: none !important; }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <h1>💪 Strong Men Tracker</h1>
+    <p>Build yourself one day at a time — Body • Communication • Mind • Skills • Character</p>
+    <div class="date-badge" id="todayBadge">Today</div>
+  </header>
+
+  <div class="tabs">
+    <div class="tab active" onclick="openTab('dashboard', this)">Dashboard</div>
+    <div class="tab" onclick="openTab('habits', this)">Daily Habits</div>
+    <div class="tab" onclick="openTab('resources', this)">Resources & Videos</div>
+    <div class="tab" onclick="openTab('journal', this)">Daily Journal</div>
+    <div class="tab" onclick="openTab('progress', this)">Progress</div>
+  </div>
+
+  <!-- DASHBOARD -->
+  <section id="dashboard" class="tab-content active">
+    <div class="card">
+      <h2>📋 Today's Checklist</h2>
+      <div id="todayHabits"></div>
+      <div class="streak">
+        <div>
+          <div class="streak-number" id="streakNum">0</div>
+          <div class="streak-label">Day Streak</div>
+        </div>
+        <div style="margin-left: auto;">
+          <div class="streak-number" id="completionNum">0%</div>
+          <div class="streak-label">Completed</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>🎯 Quick Actions</h2>
+      <div style="display: grid; gap: 10px;">
+        <button class="btn btn-primary" onclick="markAllToday()">Mark All Today's Habits Done</button>
+        <button class="btn btn-secondary" onclick="resetToday()">Reset Today's Habits</button>
+        <button class="btn btn-secondary" onclick="openTab('journal', document.querySelector('.tab:nth-child(4)'))">Write Today's Reflection</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>💡 Daily Reminder</h2>
+      <p id="dailyTip" style="margin:0; font-size:0.9rem; color:#cbd5e1;"></p>
+    </div>
+  </section>
+
+  <!-- HABITS -->
+  <section id="habits" class="tab-content hide">
+    <div class="section-title">Daily Habits — check off what you complete</div>
+    <div id="habitsList"></div>
+    <div class="card" style="margin-top:16px;">
+      <h3 style="margin-top:0; color:#22d3ee;">Add Custom Habit</h3>
+      <input type="text" id="newHabitName" placeholder="e.g., Read 10 pages">
+      <input type="text" id="newHabitTime" placeholder="e.g., 8:00 AM">
+      <button class="btn btn-primary" onclick="addCustomHabit()">Add Habit</button>
+    </div>
+  </section>
+
+  <!-- RESOURCES -->
+  <section id="resources" class="tab-content hide">
+    <div class="section-title">Learning & References — books, apps, YouTube</div>
+    <div class="resource-grid" id="resourcesGrid"></div>
+  </section>
+
+  <!-- JOURNAL -->
+  <section id="journal" class="tab-content hide">
+    <div class="section-title">Daily Reflection — write how your day went</div>
+    <textarea id="journalText" rows="5" placeholder="What went well today? What was hard? One thing to improve tomorrow..."></textarea>
+    <div style="margin-top:10px; display:flex; gap:8px;">
+      <button class="btn btn-primary" onclick="saveJournal()">Save Entry</button>
+      <button class="btn btn-secondary" onclick="document.getElementById('journalText').value=''">Clear</button>
+    </div>
+    <div id="journalList"></div>
+  </section>
+
+  <!-- PROGRESS -->
+  <section id="progress" class="tab-content hide">
+    <div class="section-title">Your Growth Over Time</div>
+    <div class="card">
+      <div class="progress-wrap">
+        <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+        <div class="progress-text"><span id="progressLabel">0% complete</span><span id="progressCount">0 habits done</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0; color:#22d3ee;">Streak History</h3>
+      <div id="streakHistory" style="font-size:0.85rem; color:#cbd5e1;"></div>
+    </div>
+    <div style="text-align:center;">
+      <button class="btn btn-secondary" onclick="exportData()">Export My Data (JSON)</button>
+      <button class="btn btn-secondary" onclick="importData()">Import Data (JSON)</button>
+      <input type="file" id="importFile" accept=".json" style="display:none;" onchange="handleImport(this)">
+    </div>
+    <p style="text-align:center; font-size:0.75rem; color:#64748b; margin-top:10px;">Your data is saved in your browser only. Export it to keep a backup.</p>
+  </section>
+</div>
+
+<footer>
+  Built for your growth journey. Data stays in your browser — export it anytime to keep a backup.
+</footer>
+
+<script>
+// ================= STATE =================
+const STORAGE_KEY = 'strongmen_tracker_v1';
+
+let state = {
+  habits: [],        // {id, name, time, custom: boolean}
+  completions: {},   // date string -> {habitId: true/false}
+  journal: [],       // {date, text}
+  streak: 0,
+  lastActiveDate: null
+};
+
+// Default habits from your plan
+const DEFAULT_HABITS = [
+  {name: 'Wake up at 6:00 AM', time: 'Morning'},
+  {name: 'No phone for first 30 min', time: 'Morning'},
+  {name: 'Exercise (push-ups, squats, walk)', time: '6:30 AM'},
+  {name: 'Read 10 pages or 1 news article', time: '8:00 AM'},
+  {name: 'Skill block: coding / driving / trading study', time: '9:00 AM–12:00 PM'},
+  {name: 'Social practice: talk to 1 person', time: '6:00 PM'},
+  {name: 'Review day & plan tomorrow', time: '8:00 PM'},
+  {name: 'Sleep by 10:00 PM', time: 'Night'}
+];
+
+const DAILY_TIPS = [
+  "Start small. One conversation today is a win.",
+  "Your body follows your discipline. Show up for it.",
+  "Read one page. That's how books get finished.",
+  "Eye contact and a smile — that's confidence in practice.",
+  "Paper trade first. Real money comes after real skill.",
+  "Treat everyone like a normal person, including girls.",
+  "History helps you understand the present. One topic per month.",
+  "Sleep is not wasted time. It's when you grow stronger."
+];
+
+// ================= INIT =================
+function init() {
+  loadState();
+  ensureDefaultHabits();
+  setTodayBadge();
+  renderDashboard();
+  renderHabits();
+  renderResources();
+  renderJournal();
+  renderProgress();
+  setDailyTip();
+  setInterval(renderProgress, 60000);
+}
+
+function loadState() {
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if (raw) {
+    try { state = JSON.parse(raw); } catch (e) { console.error(e); }
+  }
+  if (!state.habits) state.habits = [];
+  if (!state.completions) state.completions = {};
+  if (!state.journal) state.journal = [];
+  if (!state.streak) state.streak = 0;
+}
+
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+function ensureDefaultHabits() {
+  if (state.habits.length === 0) {
+    state.habits = DEFAULT_HABITS.map((h, i) => ({id: 'd'+i, name: h.name, time: h.time, custom: false}));
+    saveState();
+  }
+}
+
+function todayKey() {
+  return new Date().toISOString().slice(0, 10);
+}
+
+function setTodayBadge() {
+  const d = new Date();
+  const opts = { weekday: 'short', month: 'short', day: 'numeric' };
+  document.getElementById('todayBadge').textContent = d.toLocaleDateString(undefined, opts);
+}
+
+function setDailyTip() {
+  const idx = new Date().getDate() % DAILY_TIPS.length;
+  document.getElementById('dailyTip').textContent = DAILY_TIPS[idx];
+}
+
+// ================= TABS =================
+function openTab(tabId, tabEl) {
+  document.querySelectorAll('.tab-content').forEach(c => c.classList.add('hide'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(tabId).classList.remove('hide');
+  if (tabEl) tabEl.classList.add('active');
+  if (tabId === 'dashboard') renderDashboard();
+  if (tabId === 'habits') renderHabits();
+  if (tabId === 'resources') renderResources();
+  if (tabId === 'journal') renderJournal();
+  if (tabId === 'progress') renderProgress();
+}
+
+// ================= HABITS =================
+function isDone(habitId, dateKey) {
+  return !!state.completions[dateKey]?.[habitId];
+}
+
+function toggleHabit(habitId) {
+  const key = todayKey();
+  if (!state.completions[key]) state.completions[key] = {};
+  state.completions[key][habitId] = !state.completions[key][habitId];
+  computeStreak();
+  saveState();
+  renderDashboard();
+  renderHabits();
+  renderProgress();
+}
+
+function markAllToday() {
+  const key = todayKey();
+  if (!state.completions[key]) state.completions[key] = {};
+  state.habits.forEach(h => { state.completions[key][h.id] = true; });
+  computeStreak();
+  saveState();
+  renderDashboard();
+  renderHabits();
+  renderProgress();
+}
+
+function resetToday() {
+  const key = todayKey();
+  state.habits.forEach(h => { delete state.completions[key]?.[h.id]; });
+  computeStreak();
+  saveState();
+  renderDashboard();
+  renderHabits();
+  renderProgress();
+}
+
+function addCustomHabit() {
+  const nameEl = document.getElementById('newHabitName');
+  const timeEl = document.getElementById('newHabitTime');
+  const name = nameEl.value.trim();
+  if (!name) return alert('Please enter a habit name');
+  state.habits.push({
+    id: 'c' + Date.now(),
+    name,
+    time: timeEl.value.trim() || 'Any time',
+    custom: true
+  });
+  nameEl.value = '';
+  timeEl.value = '';
+  saveState();
+  renderHabits();
+}
+
+function deleteHabit(habitId) {
+  if (!confirm('Delete this habit?')) return;
+  state.habits = state.habits.filter(h => h.id !== habitId);
+  // clean completions
+  Object.keys(state.completions).forEach(d => {
+    delete state.completions[d][habitId];
+  });
+  saveState();
+  renderHabits();
+  renderDashboard();
+  renderProgress();
+}
+
+function renderHabits() {
+  const el = document.getElementById('habitsList');
+  const key = todayKey();
+  const doneToday = state.habits.filter(h => isDone(h.id, key)).length;
+  const total = state.habits.length;
+
+  el.innerHTML = '';
+  if (state.habits.length === 0) {
+    el.innerHTML = '<div class="empty">No habits yet. Add one below.</div>';
+  } else {
+    state.habits.forEach(h => {
+      const done = isDone(h.id, key);
+      el.innerHTML += `
+        <div class="habit-item ${done ? 'habit-done' : ''}">
+          <input type="checkbox" class="habit-checkbox" ${done ? 'checked' : ''} onchange="toggleHabit('${h.id}')">
+          <div style="flex:1; display:flex; flex-direction:column;">
+            <div class="habit-label ${done ? 'done' : ''}" onclick="toggleHabit('${h.id}')">${h.name}</div>
+            <div class="habit-time">${h.time}</div>
+          </div>
+          ${h.custom ? `<button class="btn btn-delete" onclick="deleteHabit('${h.id}')" style="padding:4px 8px;">Del</button>` : ''}
+        </div>
+      `;
+    });
+  }
+
+  // Dashboard summary
+  const dash = document.getElementById('todayHabits');
+  if (total === 0) {
+    dash.innerHTML = '<div class="empty">No habits set yet. Go to Daily Habits to add some.</div>';
+  } else {
+    let html = '';
+    state.habits.forEach(h => {
+      const done = isDone(h.id, key);
+      html += `<label style="display:flex; align-items:center; gap:10px; padding:8px 0; font-size:0.9rem; cursor:pointer;">
+        <input type="checkbox" onchange="toggleHabit('${h.id}')" ${done ? 'checked' : ''}>
+        <span style="${done ? 'text-decoration:line-through; color:#64748b;' : ''}">${h.name}</span>
+        <span style="margin-left:auto; font-size:0.75rem; color:#64748b;">${h.time}</span>
+      </label>`;
+    });
+    dash.innerHTML = html;
+  }
+  document.getElementById('streakNum').textContent = state.streak;
+  document.getElementById('completionNum').textContent = total > 0 ? Math.round((doneToday / total) * 100) + '%' : '0%';
+}
+
+// ================= DASHBOARD =================
+function renderDashboard() {
+  renderHabits(); // reuses checkbox rendering inside todayHabits
+}
+
+// ================= RESOURCES =================
+const RESOURCES = [
+  {
+    cat: 'Communication & Confidence',
+    items: [
+      {title: 'Charisma on Command', desc: 'Social skills, confidence, conversation tips', url: 'https://www.youtube.com/@CharismaonCommand', type: 'youtube'},
+      {title: 'Improvement Pill', desc: 'Habits, discipline, self-improvement', url: 'https://www.youtube.com/@ImprovementPill', type: 'youtube'},
+      {title: 'How to Win Friends and Influence People', desc: 'Dale Carnegie — classic book on people skills', url: 'https://en.wikipedia.org/wiki/How_to_Win_Friends_and_Influence_People', type: 'web'},
+      {title: 'Duolingo', desc: 'Practice English speaking daily', url: 'https://duolingo.com', type: 'web'}
+    ]
+  },
+  {
+    cat: 'Body & Fitness',
+    items: [
+      {title: 'FitnessBlender', desc: 'Free home workout videos', url: 'https://www.youtube.com/@FitnessBlender', type: 'youtube'},
+      {title: 'Yoga With Adriene', desc: 'Beginner yoga and stretching', url: 'https://www.youtube.com/@YogaWithAdriene', type: 'youtube'},
+      {title: 'Nike Training Club', desc: 'Home workout app', url: 'https://www.nike.com/in/ntc-app', type: 'web'},
+      {title: 'MyFitnessPal', desc: 'Track food and calories', url: 'https://www.myfitnesspal.com', type: 'web'}
+    ]
+  },
+  {
+    cat: 'Mind — History, Politics, Current Affairs',
+    items: [
+      {title: 'CrashCourse', desc: 'World history, government, economics explained', url: 'https://www.youtube.com/@crashcourse', type: 'youtube'},
+      {title: 'Khan Academy', desc: 'Free learning on many subjects', url: 'https://www.khanacademy.org', type: 'web'},
+      {title: 'The Hindu', desc: 'Reliable daily news (India)', url: 'https://www.thehindu.com', type: 'web'},
+      {title: 'Reuters', desc: 'Global news', url: 'https://www.reuters.com', type: 'web'}
+    ]
+  },
+  {
+    cat: 'Skills — Driving, Trading, CS Career',
+    items: [
+      {title: 'Zerodha Varsity', desc: 'Learn trading and investing free (India)', url: 'https://zerodha.com/varsity', type: 'web'},
+      {title: 'FinnovationZ', desc: 'Stock market basics in simple terms', url: 'https://www.youtube.com/@FinnovationZ', type: 'youtube'},
+      {title: 'RTO Driving Test', desc: 'Driving license theory practice app', url: 'https://play.google.com/store/search?q=RTO%20Driving%20Test', type: 'web'},
+      {title: 'freeCodeCamp', desc: 'CS coding practice and projects', url: 'https://www.freecodecamp.org', type: 'web'}
+    ]
+  },
+  {
+    cat: 'Books to Look For',
+    items: [
+      {title: 'Atomic Habits — James Clear', desc: 'Build routines that stick', url: 'https://en.wikipedia.org/wiki/Atomic_Habits', type: 'web'},
+      {title: 'Man\'s Search for Meaning — Viktor Frankl', desc: 'Strength and purpose in hard times', url: 'https://en.wikipedia.org/wiki/Man%27s_Search_for_Meaning', type: 'web'},
+      {title: 'Meditations — Marcus Aurelius', desc: 'Calm mind under pressure', url: 'https://en.wikipedia.org/wiki/Meditations', type: 'web'},
+      {title: 'India After Gandhi — Ramachandra Guha', desc: 'Modern Indian history', url: 'https://en.wikipedia.org/wiki/India_After_Gandhi', type: 'web'}
+    ]
+  }
+];
+
+function renderResources() {
+  const grid = document.getElementById('resourcesGrid');
+  grid.innerHTML = '';
+  RESOURCES.forEach(cat => {
+    let itemsHtml = cat.items.map(it => {
+      const label = it.type === 'youtube' ? '▶ Watch on YouTube' : '🔗 Open';
+      return `
+        <div class="resource-item">
+          <h4>${it.title}</h4>
+          <p>${it.desc}</p>
+          <div class="resource-links">
+            <a class="btn-link" href="${it.url}" target="_blank" rel="noopener">${label}</a>
+          </div>
+        </div>
+      `;
+    }).join('');
+    grid.innerHTML += `<div class="card"><h2 style="margin:0 0 10px 0; font-size:1rem; color:#22d3ee;">${cat.cat}</h2><div class="resource-grid">${itemsHtml}</div></div>`;
+  });
+}
+
+// ================= JOURNAL =================
+function saveJournal() {
+  const text = document.getElementById('journalText').value.trim();
+  if (!text) return alert('Write something first');
+  const key = todayKey();
+  // remove existing entry for today if any
+  state.journal = state.journal.filter(j => j.date !== key);
+  state.journal.push({date: key, text, savedAt: new Date().toISOString()});
+  state.journal.sort((a,b) => new Date(b.date) - new Date(a.date));
+  document.getElementById('journalText').value = '';
+  saveState();
+  renderJournal();
+}
+
+function deleteJournal(dateKey) {
+  state.journal = state.journal.filter(j => j.date !== dateKey);
+  saveState();
+  renderJournal();
+}
+
+function renderJournal() {
+  const list = document.getElementById('journalList');
+  const todayEntries = state.journal.filter(j => j.date === todayKey());
+  list.innerHTML = '';
+  if (todayEntries.length === 0) {
+    list.innerHTML = '<div class="empty">No journal entry for today yet. Write above and save.</div>';
+  } else {
+    todayEntries.forEach(j => {
+      list.innerHTML += `
+        <div class="journal-entry">
+          <div class="journal-date">Saved ${new Date(j.savedAt).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})}</div>
+          <div class="journal-text">${escapeHtml(j.text)}</div>
+          <div class="journal-actions">
+            <button class="btn btn-delete" onclick="deleteJournal('${j.date}')">Delete</button>
+          </div>
+        </div>
+      `;
+    });
+  }
+}
+
+// ================= PROGRESS & STREAK =================
+function computeStreak() {
+  // Count consecutive days ending today where all habits done OR at least some done?
+  // Simpler: streak = consecutive days with >=1 completion, counting back from today.
+  let streak = 0;
+  let d = new Date();
+  while (true) {
+    const key = d.toISOString().slice(0,10);
+    const completions = state.completions[key];
+    if (completions && Object.values(completions).some(v => v)) {
+      streak++;
+      d.setDate(d.getDate() - 1);
+    } else {
+      break;
+    }
+    if (streak > 365) break; // safety
+  }
+  state.streak = streak;
+  state.lastActiveDate = todayKey();
+}
+
+function renderProgress() {
+  const key = todayKey();
+  const completions = state.completions[key] || {};
+  const done = state.habits.filter(h => completions[h.id]).length;
+  const total = state.habits.length;
+  const pct = total === 0 ? 0 : Math.round((done / total) * 100);
+
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressLabel').textContent = pct + '% complete today';
+  document.getElementById('progressCount').textContent = `${done} of ${total} habits`;
+
+  // streak history (last 7 days)
+  const hist = document.getElementById('streakHistory');
+  let html = '<div style="display:flex; gap:6px; overflow-x:auto; padding-bottom:8px;">';
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date();
+    d.setDate(d.getDate() - i);
+    const k = d.toISOString().slice(0,10);
+    const c = state.completions[k] || {};
+    const dn = state.habits.filter(h => c[h.id]).length;
+    const label = d.toLocaleDateString(undefined, {weekday:'short', day:'numeric'});
+    const barPct = total === 0 ? 0 : Math.round((dn / total) * 100);
+    html += `<div style="text-align:center; min-width:40px;">
+      <div style="font-size:0.7rem; color:#64748b;">${label}</div>
+      <div style="height:4px; background:#334155; border-radius:2px; margin:4px 0;">
+        <div style="height:100%; width:${barPct}%; background:${barPct>0?'#22d3ee':'#334155'}"></div>
+      </div>
+      <div style="font-size:0.7rem; color:#94a3b8;">${dn}/${total}</div>
+    </div>`;
+  }
+  html += '</div>';
+  hist.innerHTML = html;
+}
+
+// ================= EXPORT/IMPORT =================
+function exportData() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], {type: 'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `strongmen-tracker-backup-${todayKey()}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function importData() {
+  document.getElementById('importFile').click();
+}
+
+function handleImport(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const imported = JSON.parse(e.target.result);
+      if (!imported.habits) throw new Error('Invalid file');
+      state = imported;
+      saveState();
+      renderDashboard();
+      renderHabits();
+      renderResources();
+      renderJournal();
+      renderProgress();
+      alert('Data imported successfully!');
+    } catch (err) {
+      alert('Import failed: ' + err.message);
+    }
+  };
+  reader.readAsText(file);
+  input.value = '';
+}
+
+// ================= UTIL =================
+function escapeHtml(s) {
+  return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":"&#39;"}[c]));
+}
+
+// Start
+init();
+</script>
+
+</body>
+</html>
